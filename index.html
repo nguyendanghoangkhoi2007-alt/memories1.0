@@ -1,0 +1,1439 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memories - Your Personal Space</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #f8f5ef;
+    --surface: #fffdf9;
+    --primary: #8b6548;
+    --primary-dark: #68472f;
+    --text: #40362e;
+    --muted: #9b8c7d;
+    --border: #e9e0d5;
+    --danger: #c75b50;
+    --shadow: 0 12px 35px rgba(80, 55, 35, .08);
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* AUTH */
+
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    background:
+        radial-gradient(circle at 15% 20%, #eadcc9 0, transparent 35%),
+        radial-gradient(circle at 85% 80%, #e9d9c7 0, transparent 35%),
+        var(--bg);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 38px;
+    box-shadow: var(--shadow);
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.logo-symbol {
+    width: 65px;
+    height: 65px;
+    background: #efe3d5;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto auto 15px;
+    font-size: 30px;
+}
+
+.logo h1 {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    color: var(--primary-dark);
+}
+
+.logo p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.auth-tabs {
+    display: flex;
+    background: #f3eee7;
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+.auth-tab.active {
+    background: white;
+    color: var(--primary-dark);
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.field {
+    margin-bottom: 17px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.field input,
+.field textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    transition: .2s;
+}
+
+.field input:focus,
+.field textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(139,101,72,.1);
+}
+
+.field textarea {
+    resize: vertical;
+    min-height: 130px;
+}
+
+.primary-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 11px;
+    background: var(--primary);
+    color: white;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.primary-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.primary-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.auth-message {
+    margin-top: 15px;
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.6;
+}
+
+/* MAIN APP */
+
+.app {
+    min-height: 100vh;
+}
+
+.topbar {
+    height: 75px;
+    background: rgba(255,253,249,.95);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7%;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.brand-icon {
+    width: 40px;
+    height: 40px;
+    background: #efe3d5;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.brand-name {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    color: var(--primary-dark);
+}
+
+.user-area {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-name {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.logout-btn {
+    border: 1px solid var(--border);
+    background: white;
+    padding: 9px 14px;
+    border-radius: 9px;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.logout-btn:hover {
+    background: #f7f0e8;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+    padding: 55px 25px;
+}
+
+.hero {
+    margin-bottom: 35px;
+}
+
+.hero-label {
+    color: var(--primary);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 13px;
+    font-weight: 700;
+}
+
+.hero h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(30px, 5vw, 43px);
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.search-box {
+    flex: 1;
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: var(--primary);
+}
+
+.add-btn {
+    border: none;
+    padding: 0 21px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: white;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.add-btn:hover {
+    background: var(--primary-dark);
+}
+
+.stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stats strong {
+    color: var(--primary-dark);
+}
+
+.memory-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.memory-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 22px;
+    box-shadow: 0 5px 20px rgba(80,55,35,.035);
+    transition: .2s;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.memory-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+}
+
+.memory-date {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+
+.memory-card h3 {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: var(--primary-dark);
+    overflow-wrap: anywhere;
+}
+
+.memory-content {
+    color: #83776c;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+}
+
+.card-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.card-actions button {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: white;
+    padding: 9px;
+    border-radius: 8px;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.card-actions button:hover {
+    background: #f7f0e8;
+}
+
+.card-actions .delete-btn {
+    color: var(--danger);
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    padding: 65px 20px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed #d9cabb;
+    border-radius: 17px;
+}
+
+.empty-icon {
+    font-size: 43px;
+    margin-bottom: 15px;
+}
+
+.empty-state h3 {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    color: var(--primary-dark);
+    margin-bottom: 9px;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* MODAL */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(35,25,18,.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 70px rgba(0,0,0,.2);
+    margin: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.modal-header h2 {
+    font-family: Georgia, serif;
+    color: var(--primary-dark);
+    font-size: 25px;
+}
+
+.close-btn {
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 50%;
+    background: #f3eee7;
+    color: var(--primary-dark);
+    font-size: 20px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.modal-actions button {
+    flex: 1;
+    padding: 13px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.cancel-btn {
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--primary-dark);
+}
+
+.save-btn {
+    border: none;
+    background: var(--primary);
+    color: white;
+}
+
+.save-btn:hover {
+    background: var(--primary-dark);
+}
+
+.toast {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 200;
+    background: #44372d;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 11px;
+    font-size: 13px;
+    box-shadow: var(--shadow);
+    max-width: calc(100% - 50px);
+    animation: appear .25s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.loading-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-dark);
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    color: #b0a294;
+    font-size: 12px;
+    padding: 30px 15px;
+}
+
+@media (max-width: 800px) {
+    .memory-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .topbar {
+        padding: 0 20px;
+    }
+}
+
+@media (max-width: 550px) {
+    .auth-card {
+        padding: 27px 22px;
+    }
+
+    .topbar {
+        height: 65px;
+    }
+
+    .brand-name {
+        font-size: 19px;
+    }
+
+    .user-name {
+        display: none;
+    }
+
+    .container {
+        padding: 35px 17px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+    }
+
+    .add-btn {
+        padding: 14px;
+    }
+
+    .memory-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-card {
+        padding: 23px 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="loadingScreen" class="loading-screen">
+    Đang kết nối với Memories...
+</div>
+
+<!-- AUTH PAGE -->
+
+<section id="authPage" class="auth-page hidden">
+    <div class="auth-card">
+
+        <div class="logo">
+            <div class="logo-symbol">♡</div>
+            <h1>Memories</h1>
+            <p>Your personal space of memories</p>
+        </div>
+
+        <div class="auth-tabs">
+            <button class="auth-tab active" id="loginTab"
+                onclick="switchAuth('login')">
+                Đăng nhập
+            </button>
+
+            <button class="auth-tab" id="registerTab"
+                onclick="switchAuth('register')">
+                Đăng ký
+            </button>
+        </div>
+
+        <form id="loginForm">
+            <div class="field">
+                <label>Email</label>
+                <input type="email" id="loginEmail"
+                    placeholder="Nhập email của bạn" required>
+            </div>
+
+            <div class="field">
+                <label>Mật khẩu</label>
+                <input type="password" id="loginPassword"
+                    placeholder="Nhập mật khẩu" required>
+            </div>
+
+            <button class="primary-btn" type="submit" id="loginButton">
+                Đăng nhập
+            </button>
+        </form>
+
+        <form id="registerForm" class="hidden">
+            <div class="field">
+                <label>Họ và tên</label>
+                <input type="text" id="registerName"
+                    placeholder="Tên hiển thị" required maxlength="100">
+            </div>
+
+            <div class="field">
+                <label>Email</label>
+                <input type="email" id="registerEmail"
+                    placeholder="Nhập email" required>
+            </div>
+
+            <div class="field">
+                <label>Mật khẩu</label>
+                <input type="password" id="registerPassword"
+                    placeholder="Tối thiểu 6 ký tự" required minlength="6">
+            </div>
+
+            <div class="field">
+                <label>Xác nhận mật khẩu</label>
+                <input type="password" id="registerConfirm"
+                    placeholder="Nhập lại mật khẩu" required minlength="6">
+            </div>
+
+            <button class="primary-btn" type="submit" id="registerButton">
+                Tạo tài khoản
+            </button>
+        </form>
+
+        <div id="authMessage" class="auth-message"></div>
+
+    </div>
+</section>
+
+<!-- MAIN APPLICATION -->
+
+<section id="mainApp" class="app hidden">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">♡</div>
+            <div class="brand-name">Memories</div>
+        </div>
+
+        <div class="user-area">
+            <span class="user-name" id="userDisplayName"></span>
+            <button class="logout-btn" onclick="logout()">
+                Đăng xuất
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div class="hero">
+            <div class="hero-label">YOUR PERSONAL SPACE</div>
+            <h2 id="welcomeTitle">Welcome back.</h2>
+            <p>
+                Mỗi kỷ niệm đều xứng đáng được lưu giữ.
+                Hãy viết lại những khoảnh khắc đáng nhớ của bạn.
+            </p>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-box">
+                <input type="search" id="searchInput"
+                    placeholder="Tìm kiếm kỷ niệm...">
+            </div>
+
+            <button class="add-btn" onclick="openMemoryModal()">
+                + Thêm kỷ niệm
+            </button>
+        </div>
+
+        <div class="stats">
+            <span>Kho lưu trữ của bạn:</span>
+            <strong id="memoryCount">0 kỷ niệm</strong>
+        </div>
+
+        <div class="memory-grid" id="memoryGrid"></div>
+
+    </main>
+
+    <footer>
+        Memories · Your personal space of memories
+    </footer>
+
+</section>
+
+<!-- MEMORY MODAL -->
+
+<div id="memoryModal" class="modal hidden">
+    <div class="modal-card">
+
+        <div class="modal-header">
+            <h2 id="modalTitle">Tạo kỷ niệm mới</h2>
+            <button class="close-btn" onclick="closeMemoryModal()">
+                ×
+            </button>
+        </div>
+
+        <form id="memoryForm">
+
+            <input type="hidden" id="memoryId">
+
+            <div class="field">
+                <label>Tiêu đề kỷ niệm</label>
+                <input type="text" id="memoryTitle"
+                    placeholder="Ví dụ: Một ngày thật đặc biệt..."
+                    maxlength="150" required>
+            </div>
+
+            <div class="field">
+                <label>Ngày kỷ niệm</label>
+                <input type="date" id="memoryDate">
+            </div>
+
+            <div class="field">
+                <label>Nội dung</label>
+                <textarea id="memoryText"
+                    placeholder="Viết lại những điều bạn muốn lưu giữ..."
+                ></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn"
+                    onclick="closeMemoryModal()">
+                    Hủy
+                </button>
+
+                <button type="submit" class="save-btn" id="saveButton">
+                    Lưu kỷ niệm
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ==========================================
+   1. SUPABASE CONFIGURATION
+========================================== */
+
+const SUPABASE_URL =
+    "https://rtkgzmbecvhzxasukigg.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_KqxT28O-lJFLJ4ebCIj3HA_WC0ns4uQ";
+
+if (
+    !SUPABASE_URL ||
+    !SUPABASE_KEY ||
+    SUPABASE_URL.includes("YOUR_") ||
+    SUPABASE_KEY.includes("YOUR_")
+) {
+    document.getElementById("loadingScreen").innerText =
+        "Vui lòng cấu hình Supabase URL và Publishable Key!";
+    throw new Error("Supabase configuration missing");
+}
+
+if (!window.supabase || !window.supabase.createClient) {
+    document.getElementById("loadingScreen").innerText =
+        "Không thể tải thư viện Supabase. Hãy kiểm tra kết nối Internet.";
+    throw new Error("Supabase library unavailable");
+}
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+        auth: {
+            storageKey: "memories_supabase_session",
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+        }
+    }
+);
+
+
+/* ==========================================
+   2. GLOBAL VARIABLES
+========================================== */
+
+let currentUser = null;
+let currentProfile = null;
+let memories = [];
+let toastTimer = null;
+
+
+/* ==========================================
+   3. ELEMENT HELPERS
+========================================== */
+
+function $(id) {
+    return document.getElementById(id);
+}
+
+function showPage(page) {
+    $("loadingScreen").classList.add("hidden");
+    $("authPage").classList.add("hidden");
+    $("mainApp").classList.add("hidden");
+
+    $(page).classList.remove("hidden");
+}
+
+function showToast(message) {
+    const toast = $("toast");
+
+    toast.textContent = message;
+    toast.classList.remove("hidden");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+    }, 3000);
+}
+
+function setAuthMessage(message, color = "#c75b50") {
+    $("authMessage").textContent = message;
+    $("authMessage").style.color = color;
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function formatDate(date) {
+    if (!date) return "Chưa đặt ngày";
+
+    const parts = date.split("-");
+
+    if (parts.length !== 3) return date;
+
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+
+/* ==========================================
+   4. AUTH TABS
+========================================== */
+
+function switchAuth(type) {
+    $("authMessage").textContent = "";
+
+    const login = type === "login";
+
+    $("loginForm").classList.toggle("hidden", !login);
+    $("registerForm").classList.toggle("hidden", login);
+
+    $("loginTab").classList.toggle("active", login);
+    $("registerTab").classList.toggle("active", !login);
+}
+
+
+/* ==========================================
+   5. PROFILE
+========================================== */
+
+async function createOrUpdateProfile(user, displayName = "") {
+    const { data: existing, error: selectError } = await db
+        .from("memories_profiles")
+        .select("user_id, display_name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (selectError) {
+        throw selectError;
+    }
+
+    if (existing) {
+        if (displayName && existing.display_name !== displayName) {
+            const { error } = await db
+                .from("memories_profiles")
+                .update({
+                    display_name: displayName,
+                    updated_at: new Date().toISOString()
+                })
+                .eq("user_id", user.id);
+
+            if (error) throw error;
+        }
+
+        currentProfile = {
+            ...existing,
+            display_name: displayName || existing.display_name
+        };
+
+        return currentProfile;
+    }
+
+    const name =
+        displayName ||
+        user.user_metadata?.full_name ||
+        user.email?.split("@")[0] ||
+        "My Memories";
+
+    const { data, error } = await db
+        .from("memories_profiles")
+        .insert({
+            user_id: user.id,
+            display_name: name
+        })
+        .select()
+        .single();
+
+    if (error) throw error;
+
+    currentProfile = data;
+
+    return data;
+}
+
+
+/* ==========================================
+   6. REGISTER
+========================================== */
+
+$("registerForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const name = $("registerName").value.trim();
+    const email = $("registerEmail").value.trim();
+    const password = $("registerPassword").value;
+    const confirm = $("registerConfirm").value;
+
+    if (password !== confirm) {
+        setAuthMessage("Mật khẩu xác nhận không khớp!");
+        return;
+    }
+
+    if (password.length < 6) {
+        setAuthMessage("Mật khẩu phải có ít nhất 6 ký tự!");
+        return;
+    }
+
+    const button = $("registerButton");
+
+    button.disabled = true;
+    button.textContent = "Đang tạo tài khoản...";
+
+    try {
+        const { data, error } = await db.auth.signUp({
+            email,
+            password,
+            options: {
+                data: {
+                    full_name: name
+                }
+            }
+        });
+
+        if (error) throw error;
+
+        if (data.session && data.user) {
+            await openApplication(data.user, name);
+            showToast("Đăng ký thành công!");
+        } else {
+            setAuthMessage(
+                "Đăng ký thành công! Hãy kiểm tra email để xác nhận tài khoản, sau đó đăng nhập.",
+                "#47875d"
+            );
+            $("registerForm").reset();
+        }
+
+    } catch (error) {
+        console.error(error);
+        setAuthMessage(error.message || "Không thể tạo tài khoản!");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Tạo tài khoản";
+    }
+});
+
+
+/* ==========================================
+   7. LOGIN
+========================================== */
+
+$("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPassword").value;
+
+    const button = $("loginButton");
+
+    button.disabled = true;
+    button.textContent = "Đang đăng nhập...";
+
+    try {
+        const { data, error } = await db.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) throw error;
+
+        await openApplication(data.user);
+
+        showToast("Đăng nhập thành công!");
+
+    } catch (error) {
+        console.error(error);
+        setAuthMessage(error.message || "Đăng nhập thất bại!");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Đăng nhập";
+    }
+});
+
+
+/* ==========================================
+   8. OPEN APPLICATION
+========================================== */
+
+async function openApplication(user, displayName = "") {
+    currentUser = user;
+
+    await createOrUpdateProfile(user, displayName);
+
+    const name =
+        currentProfile?.display_name ||
+        user.email?.split("@")[0] ||
+        "Bạn";
+
+    $("userDisplayName").textContent = name;
+    $("welcomeTitle").textContent = `Welcome, ${name}.`;
+
+    showPage("mainApp");
+
+    await loadMemories();
+}
+
+
+/* ==========================================
+   9. LOAD MEMORIES
+========================================== */
+
+async function loadMemories() {
+    if (!currentUser) return;
+
+    $("memoryGrid").innerHTML =
+        '<div class="empty-state"><div class="empty-icon">⌛</div><h3>Đang tải kỷ niệm...</h3></div>';
+
+    const { data, error } = await db
+        .from("memories_memories")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        showToast("Không thể tải kỷ niệm: " + error.message);
+        $("memoryGrid").innerHTML =
+            '<div class="empty-state"><h3>Không thể tải dữ liệu</h3><p>Hãy kiểm tra quyền truy cập và cấu hình database.</p></div>';
+        return;
+    }
+
+    memories = data || [];
+
+    renderMemories();
+}
+
+
+/* ==========================================
+   10. RENDER MEMORIES
+========================================== */
+
+function renderMemories() {
+    const keyword = $("searchInput").value
+        .trim()
+        .toLowerCase();
+
+    const filtered = memories.filter(memory => {
+        const title = (memory.title || "").toLowerCase();
+        const content = (memory.text || "").toLowerCase();
+
+        return title.includes(keyword) || content.includes(keyword);
+    });
+
+    $("memoryCount").textContent =
+        `${memories.length} kỷ niệm`;
+
+    const grid = $("memoryGrid");
+
+    if (filtered.length === 0) {
+        if (memories.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">♡</div>
+                    <h3>Chưa có kỷ niệm nào</h3>
+                    <p>Hãy bắt đầu lưu giữ những khoảnh khắc đặc biệt của bạn.</p>
+                </div>
+            `;
+        } else {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">⌕</div>
+                    <h3>Không tìm thấy kỷ niệm</h3>
+                    <p>Thử tìm kiếm bằng một từ khóa khác nhé.</p>
+                </div>
+            `;
+        }
+
+        return;
+    }
+
+    grid.innerHTML = filtered.map(memory => `
+        <article class="memory-card">
+
+            <div class="memory-date">
+                ${escapeHTML(formatDate(memory.memory_date))}
+            </div>
+
+            <h3>${escapeHTML(memory.title)}</h3>
+
+            <div class="memory-content">${escapeHTML(memory.text || "Không có nội dung.")}</div>
+
+            <div class="card-actions">
+                <button onclick="editMemory('${memory.id}')">
+                    Chỉnh sửa
+                </button>
+
+                <button class="delete-btn"
+                    onclick="deleteMemory('${memory.id}')">
+                    Xóa
+                </button>
+            </div>
+
+        </article>
+    `).join("");
+}
+
+$("searchInput").addEventListener("input", renderMemories);
+
+
+/* ==========================================
+   11. OPEN MEMORY MODAL
+========================================== */
+
+function openMemoryModal(memory = null) {
+    $("memoryForm").reset();
+
+    $("memoryId").value = "";
+
+    if (memory) {
+        $("modalTitle").textContent = "Chỉnh sửa kỷ niệm";
+        $("memoryId").value = memory.id;
+        $("memoryTitle").value = memory.title || "";
+        $("memoryText").value = memory.text || "";
+        $("memoryDate").value = memory.memory_date || "";
+        $("saveButton").textContent = "Cập nhật";
+    } else {
+        $("modalTitle").textContent = "Tạo kỷ niệm mới";
+        $("saveButton").textContent = "Lưu kỷ niệm";
+    }
+
+    $("memoryModal").classList.remove("hidden");
+}
+
+function closeMemoryModal() {
+    $("memoryModal").classList.add("hidden");
+}
+
+function editMemory(id) {
+    const memory = memories.find(item => item.id === id);
+
+    if (!memory) return;
+
+    openMemoryModal(memory);
+}
+
+
+/* ==========================================
+   12. CREATE / UPDATE MEMORY
+========================================== */
+
+$("memoryForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!currentUser) return;
+
+    const id = $("memoryId").value;
+    const title = $("memoryTitle").value.trim();
+    const text = $("memoryText").value;
+    const memoryDate = $("memoryDate").value || null;
+
+    if (!title) {
+        showToast("Vui lòng nhập tiêu đề!");
+        return;
+    }
+
+    const button = $("saveButton");
+
+    button.disabled = true;
+    button.textContent = "Đang lưu...";
+
+    try {
+        if (id) {
+            const { error } = await db
+                .from("memories_memories")
+                .update({
+                    title,
+                    text,
+                    memory_date: memoryDate,
+                    updated_at: new Date().toISOString()
+                })
+                .eq("id", id)
+                .eq("user_id", currentUser.id);
+
+            if (error) throw error;
+
+            showToast("Đã cập nhật kỷ niệm!");
+
+        } else {
+            const { error } = await db
+                .from("memories_memories")
+                .insert({
+                    user_id: currentUser.id,
+                    title,
+                    text,
+                    memory_date: memoryDate
+                });
+
+            if (error) throw error;
+
+            showToast("Đã lưu kỷ niệm mới!");
+        }
+
+        closeMemoryModal();
+
+        await loadMemories();
+
+    } catch (error) {
+        console.error(error);
+        showToast("Lỗi lưu dữ liệu: " + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = id ? "Cập nhật" : "Lưu kỷ niệm";
+    }
+});
+
+
+/* ==========================================
+   13. DELETE MEMORY
+========================================== */
+
+async function deleteMemory(id) {
+    const memory = memories.find(item => item.id === id);
+
+    if (!memory) return;
+
+    const confirmed = confirm(
+        `Bạn có chắc chắn muốn xóa kỷ niệm "${memory.title}" không?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const { error } = await db
+            .from("memories_memories")
+            .delete()
+            .eq("id", id)
+            .eq("user_id", currentUser.id);
+
+        if (error) throw error;
+
+        showToast("Đã xóa kỷ niệm!");
+
+        await loadMemories();
+
+    } catch (error) {
+        console.error(error);
+        showToast("Không thể xóa: " + error.message);
+    }
+}
+
+
+/* ==========================================
+   14. LOGOUT
+========================================== */
+
+async function logout() {
+    const confirmed = confirm("Bạn có chắc chắn muốn đăng xuất?");
+
+    if (!confirmed) return;
+
+    try {
+        const { error } = await db.auth.signOut({
+            scope: "local"
+        });
+
+        if (error) throw error;
+
+        currentUser = null;
+        currentProfile = null;
+        memories = [];
+
+        $("loginForm").reset();
+        $("registerForm").reset();
+
+        switchAuth("login");
+        showPage("authPage");
+
+        showToast("Đã đăng xuất!");
+
+    } catch (error) {
+        console.error(error);
+        showToast("Lỗi đăng xuất: " + error.message);
+    }
+}
+
+
+/* ==========================================
+   15. AUTH STATE LISTENER
+========================================== */
+
+db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+        currentUser = null;
+        currentProfile = null;
+        memories = [];
+
+        showPage("authPage");
+    }
+});
+
+
+/* ==========================================
+   16. START APPLICATION
+========================================== */
+
+async function startApplication() {
+    try {
+        const { data, error } = await db.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session?.user) {
+            await openApplication(data.session.user);
+        } else {
+            showPage("authPage");
+        }
+
+    } catch (error) {
+        console.error(error);
+
+        showPage("authPage");
+
+        setAuthMessage(
+            "Không thể kết nối: " + error.message
+        );
+    }
+}
+
+
+/* ==========================================
+   17. INITIALIZE
+========================================== */
+
+startApplication();
+
+</script>
+
+</body>
+</html>
